@@ -1,0 +1,232 @@
+<html>
+    <!-- Author: Stephen DeVoy -->
+    <head>
+        <style>
+            h3 {
+                width: 140px;
+                text-align: right;
+                background-color: black;
+                color: white;
+            }
+            table {
+                table-layout: fixed;
+                width: 140px;
+            }
+            .keypad_button {
+                width: 100%;
+            }
+            .digit_button {
+                width: 100%;
+                font-weight: bold;
+            }
+            .op_button {
+                width: 100%;
+                font-weight: bold;
+            }
+        </style>
+    </head>
+    <body>
+        <h3><span id="result_field">0</span></h3>
+        <table>
+            <tr align="center" valign="middle">
+                <td><input type="button" class="keypad_button" id="ce_btn" value="CE"></td>
+                <td><input type="button" class="keypad_button" id="clr_btn" value="C"></td>
+                <td><input type="button" class="keypad_button" id="back_btn" value="&#9003;"></td>
+                <td><input type="button" class="op_button" id="div_btn" value="÷"></td>
+            </tr>
+            <tr align="center" valign="middle">
+                <td><input type="button" class="digit_button" id="7_btn" value="7"></td>
+                <td><input type="button" class="digit_button" id="8_btn" value="8"></td>
+                <td><input type="button" class="digit_button" id="9_btn" value="9"></td>
+                <td><input type="button" class="op_button" id="mult_btn" value="x"></td>
+            </tr>
+            <tr align="center" valign="middle">
+                <td><input type="button" class="digit_button" id="4_btn" value="4"></td>
+                <td><input type="button" class="digit_button" id="5_btn" value="5"></td>
+                <td><input type="button" class="digit_button" id="9_btn" value="6"></td>
+                <td><input type="button" class="op_button" id="add_btn" value="+"></td>
+            </tr>
+            <tr align="center" valign="middle">
+                <td><input type="button" class="digit_button" id="1_btn" value="1"></td>
+                <td><input type="button" class="digit_button" id="2_btn" value="2"></td>
+                <td><input type="button" class="digit_button" id="3_btn" value="3"></td>
+                <td><input type="button" class="op_button" id="sub_btn" value="-"></td>
+            </tr>
+            <tr align="center" valign="middle">
+                <td><input type="button" class="keypad_button" id="sign_btn" value="+/-"></td>
+                <td><input type="button" class="digit_button" id="0_btn" value="0"></td>
+                <td><input type="button" class="keypad_button" id="dot_btn" value="."></td>
+                <td><input type="button" class="keypad_button" id="equals_btn" value="&equals;"></td>
+            </tr>
+        </table>
+        <script>
+            var resultFieldSpan;
+            var resultText = "0";
+            var operand1Text = "";
+            var operand2Text = "";
+            var operatorText = "";
+            var justSetOp = false;
+            function clearAll() {
+                resultText = "0";
+                operand1Text = "";
+                operand2Text = "";
+                operatorText = "";
+                justSetOp = false;
+                resultFieldSpan.innerHTML = resultText;
+            }
+            function clearEntry() {
+                resultText = "0";
+                justSetOp = false;
+                resultFieldSpan.innerHTML = resultText;
+            }
+            function performOperation() {
+                let op1 = Number(operand1Text);
+                let op2 = Number (operand2Text);
+                let result = null;
+
+                if (operatorText.localeCompare("+") == 0) {
+                    result = op1 + op2;
+                } else if (operatorText.localeCompare("-") == 0) {
+                    result = op1 - op2;
+                } else if (operatorText.localeCompare("x") == 0) {
+                    result = op1 * op2;
+                } if (operatorText.localeCompare("÷") == 0) {
+                    if (op1 % op2 == 0)
+                        result = op1 / op2;
+                    else
+                        result = (1.0 * op1) / (1.0 * op2);
+                }
+
+                return String(result);
+            }
+            function setOperator(op) {
+                let result = null;
+                operatorText = op;
+                justSetOp = true;
+                if (operand1Text && operand2Text) {
+                    result = performOperation();
+                    operand1Text = result;
+                    operand2Text = "";
+                    resultFieldSpan.textContent = result;
+                } else if (operand1Text) {
+                    // resultFieldSpan.textContent = "0";
+                } else if (operand2Text) {
+                    resultFieldSpan.textContent = "Error";
+                }
+            }
+            function addDigit(digit) {
+                let displayText = (justSetOp) ? digit : resultFieldSpan.textContent + digit;
+                justSetOp = false;
+                resultFieldSpan.textContent = Number(displayText);
+                if (operatorText) {
+                    operand2Text = String(Number(displayText));
+                } else {
+                    operand1Text = String(Number(displayText));
+                }
+            }
+            function removeDigit() {
+                if (justSetOp) return;
+
+                let displayText = resultFieldSpan.textContent;
+                let textLength = displayText.length;
+                if (textLength <= 1) {
+                    displayText = "0";
+                } else {
+                    displayText = displayText.slice(0, -1);
+                }
+                resultFieldSpan.textContent = displayText;
+                if (operatorText != "") {
+                    operand1Text = displayText.textContent;
+                } else {
+                    operand2Text = displayText.textContent;
+                }
+            }
+            function compute() {
+                if ((! operand1Text) || (! operand2Text)) return;
+
+                let op1 = Number(operand1Text);
+                let op2 = Number (operand2Text);
+                let result = null;
+
+                if (operatorText.localeCompare("+") == 0) {
+                    result = op1 + op2;
+                } else if (operatorText.localeCompare("-") == 0) {
+                    result = op1 - op2;
+                } else if (operatorText.localeCompare("x") == 0) {
+                    result = op1 * op2;
+                } if (operatorText.localeCompare("÷") == 0) {
+                    if (op1 % op2 == 0)
+                        result = op1 / op2;
+                    else
+                        result = (1.0 * op1) / (1.0 * op2);
+                }
+
+                operand1Text = result;
+                operand2Text = "";
+                operatorText = "";
+                justSetOp = false;
+
+                resultFieldSpan.textContent = result;
+            }
+            function toggleSign() {
+                displayText = resultFieldSpan.textContent;
+                let value = Number(displayText);
+                if (Number.isNaN(value)) {
+                    resultFieldSpan.textContent = "Error";
+                } else {
+                    value = - value;
+                    operand1Text = String(value);
+                    resultFieldSpan.textContent = operand1Text;
+                }
+            }
+            window.onload = function() {
+                let button = null;
+                let buttons = null;
+                resultFieldSpan = document.getElementById("result_field");
+
+                button = document.getElementById("ce_btn");
+                button.addEventListener("click", function() {
+                    clearEntry();
+                });
+
+                button = document.getElementById("clr_btn");
+                button.addEventListener("click", function() {
+                    clearAll();
+                });
+
+                buttons = document.getElementsByClassName("op_button");
+                for (let i = 0; i < buttons.length; i++) {
+                    button = buttons[i];
+                    button.addEventListener("click", function(event) {
+                        let op = event.target.value;
+                        setOperator(op);
+                    });
+                }
+
+                buttons = document.getElementsByClassName("digit_button");
+                for (let i = 0; i < buttons.length; i++) {
+                    button = buttons[i];
+                    button.addEventListener("click", function(event) {
+                        let digit = event.target.value;
+                        addDigit(digit);
+                    });
+                }
+
+                button = document.getElementById("back_btn");
+                button.addEventListener("click", function() {
+                    removeDigit();
+                });
+
+                button = document.getElementById("equals_btn");
+                button.addEventListener("click", function () {
+                    compute();
+                });
+
+                button = document.getElementById("sign_btn");
+                button.addEventListener("click", function () {
+                    toggleSign();
+                });
+            }
+        </script>
+    </body>
+</html>
